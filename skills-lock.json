@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "hn-briefing": {
+      "commit": "a4fcbf14cce88b9ee09b05e3d6c3e509f13b4f41",
+      "computedHash": "a66c36cc81d72d5ceb83890643c3d478c2a87eeff219a2dd10097ac89f583755",
+      "skillPath": "hn-briefing/SKILL.md",
+      "source": "Limour-dev/pi-skills",
+      "sourceType": "github"
+    },
+    "miniflux": {
+      "commit": "a4fcbf14cce88b9ee09b05e3d6c3e509f13b4f41",
+      "computedHash": "011a8c657dd089a8cfbed0b4b1b28f5693bc79f19153e29938fecf3784687808",
+      "skillPath": "miniflux-cli/SKILL.md",
+      "source": "Limour-dev/pi-skills",
+      "sourceType": "github"
+    },
+    "polymarket": {
+      "commit": "a4fcbf14cce88b9ee09b05e3d6c3e509f13b4f41",
+      "computedHash": "81fbb123342dafe28155b62c94adb0c41ef983433c7c39aaccc01413ca86f579",
+      "skillPath": "polymarket/SKILL.md",
+      "source": "Limour-dev/pi-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
