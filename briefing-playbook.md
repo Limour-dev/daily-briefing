@@ -37,9 +37,9 @@ miniflux me
 miniflux entries --status read,unread --after "$(date -u -d "$day -2 days" +%F)" --order id --direction desc --limit 200 --offset 0 --compact --plain-text
 ```
 
-- 不用 `--after 2d` 或 `--fields`；日期边界按 UTC 零点算（本地 08:00）。若需补窗口边界的 Nature 批次，可将素材查询起点前移一天。取数全程只读，不改变已读状态。
+- 不用 `--after 2d`；日期边界按 UTC 零点算（本地 08:00）。若需补窗口边界的 Nature 批次，可将素材查询起点前移一天。取数全程只读，不改变已读状态。
 - 两个窗口都按 `--order id` 分页，避免同一发布时间的条目跨页乱序。响应为 `{total, entries}`。记录首屏 `total`，按实际返回行数递增 `--offset`，直到成功解析出空的 `entries`；即使 `total` 看似封顶也继续翻页。请求或解析失败重试同一页；按 ID 去重，对照原始行数和 `total`，发现漂移或漏页就重拉该窗口。
-- 一周回顾另取一周窗口；可只拉一周前到两天窗起点（`--before`），再与两天窗合并去重。取全后本地按 `published_at` 排序，按 `feed.title` 分组查阅，避免终端截断。保留两窗纯文本正文，必要时用 `miniflux entry <id>` 查全文、链接或 `created_at`。不要用 `miniflux search` 的空结果判定没有其他来源。
+- 一周回顾另取一周窗口；可只拉一周前到两天窗起点（`--before`），再与两天窗合并去重。取全后本地按 `published_at` 排序，按 `feed.title` 分组查阅，避免终端截断。`--compact --plain-text` 已包含 `url`、`feed.title` 与纯文本正文；需要核实 `created_at` 或原始 HTML 时，用 `miniflux entry <id...>` 一次批量查询（单 ID 返回对象，多 ID 按输入顺序返回数组，失败槽位为 `{ id, error }` 且退出码为 1）。不要用 `miniflux search` 的空结果判定没有其他来源。
 - 对照最近两期简报按事件识别增量，不依赖正文中的截稿时间。按 feed 复查周窗口内较早的未读，尤其是科研、调查与迟到的 Nature 批次；用 `created_at` 核实入库时间，补入尚未覆盖的实质进展，已读状态仅作参考。本地缺期时，按第 3 节只读检索本成员的历史文献；无历史可查时按两天窗口选材，仍复查迟入库稿。
 - 快讯和聚合稿先扫标题；科研、深度报道、监督稿及金十的科技/中东/俄乌每日综述读正文，提取一两个硬事实。跳过金十模板、图示和提醒。综述未到点或节假日缺期，用最新一期加即时快讯；仅有导语或标题就按可证内容写。单源断更先看 `miniflux feeds` 的 `parsing_error_count`，确属解析故障就换源印证；仅在影响判断时于相关段落注明最后入库日期。
 
@@ -47,8 +47,10 @@ miniflux entries --status read,unread --after "$(date -u -d "$day -2 days" +%F)"
 
 ```bash
 hn-briefing top 100 > /tmp/hn_top.json
-hn-briefing content '<从榜单复制完整 URL>'
+hn-briefing content '<URL1>' '<URL2>' ...
 ```
+
+- `content` 支持一次传入多个 URL 并发抓取（最多 6 篇并发；单 URL 返回对象，多 URL 按输入顺序返回数组，失败项为 `{ url, error }` 且退出码为 1），优先按批抓取，避免逐条循环启动进程。
 
 - 头条先看新闻价值和可核实的实质内容，再看新鲜度，最后参考 `score`、评论数和 `rank`（首页顺序）。优先选能读到原文、可与订阅互证的当日新帖，不自动选榜首或最高分帖。用 `time`、URL 和往期简报排重，旧帖只在有新进展或新增印证时并入同题。HN 人文、科研帖也纳入相应主题。
 - 正文为空、只有导航或报错，先等两秒重试；再按完整 URL 用 `curl -s -m 30` 核实，必要时用标题定位导航后的正文。社交帖优先读链出的原站，PDF/付费页可用作者说明或订阅报道互证。仍无正文只写可证标题、讨论走向并注明缺失（视频注明视频），不猜。榜单反复拉取失败可用 HN 官方 API 补取。
@@ -59,16 +61,16 @@ hn-briefing content '<从榜单复制完整 URL>'
 ```bash
 polymarket events --open --order volume24hr --exclude-tag sports --min-liquidity 50000 --limit 20
 polymarket search '<同题关键词>' --limit 5
-polymarket event <事件ID> --fields id,title,volume24hr,endDate,closed,markets
-polymarket price <完整子市场slug> --outcome Yes
-polymarket history <完整子市场slug> --interval 1w
+polymarket event <事件ID...> --fields id,title,volume24hr,endDate,closed,markets
+polymarket price <完整子市场slug...> --outcome Yes
+polymarket history <完整子市场slug...> --interval 1w
 ```
 
-- `events` 不用 `--fields`/`--brief`，`search` 不用 `--fields`。缓存事件 ID；用 `markets[].slug` 原样查单档，不猜后缀。核对年份、问题方向、截止日及 `description` 判定规则；同名档只取能唯一确认的活跃档。
+- `events` 不用 `--fields`/`--brief`，`search` 不用 `--fields`。`event`、`price`、`history` 均支持一次传入多个引用批量查询（单引用返回对象，多引用按输入顺序返回数组，失败槽位为 `{ ref, error }` 且退出码为 1），优先批量调用，避免逐档循环。缓存事件 ID；用 `markets[].slug` 原样查单档，不猜后缀。核对年份、问题方向、截止日及 `description` 判定规则；同名档只取能唯一确认的活跃档。
 - 活跃档须事件和子市场均未关闭、有效截止日未过、子档 `umaResolutionStatus` 为空或缺失。日期缺失用另一层核验；两层冲突以具体档的真实截止时间为准，无法确认就不用。剔除争议/提议结算/已结算、事后待结算、占位档及无成交的 50% 初始值。极端报价须复核。当天有新闻价值的已结算档写「结算为是/否」及规则，不作活跃概率。
 - 即时隐含概率统一取完整子市场 slug 对应的 `price --outcome Yes` 返回的 `midpoint`，即 Yes 买卖挂单中点。缺少双边报价或中点则不写该档，不用最近成交价、`outcomeTokens[].price` 或 0 补位。优先用子档 `volume24hr`；只能取事件级成交量时明确标注，不能把同一事件的成交量重复累加。
 - 周变化只用同一档 `history` 的 `first`/`last`，核对 `timestamp`（Unix 秒）和 `pointCount`。历史不足一周就按实际区间写或略去，不把开盘值当作一周前的价格，也不拿即时中点替换历史末点。
-- 定稿前重拉热点榜，按已引用的事件 ID 逐个复取事件及子档状态、规则和成交量，同轮复查各档 Yes 中点，避免掉榜漏核。临到期或高波动盘临发布再复核。正文、盘口和周回顾的数字与结论同步更新。
+- 定稿前重拉热点榜，按已引用的事件 ID 批量复取事件及子档状态、规则和成交量，同轮批量复查各档 Yes 中点，避免掉榜漏核。临到期或高波动盘临发布再复核。正文、盘口和周回顾的数字与结论同步更新。
 
 ## 2. 写作与 Markdown 排版
 

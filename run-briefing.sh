@@ -39,10 +39,10 @@ export PATH="$SKILLS_DIR/miniflux/bin:$SKILLS_DIR/hn-briefing/bin:$SKILLS_DIR/po
 mkdir -p "$BRIEFING_DIR" || exit 1
 cd "$PLAYBOOK_DIR" || exit 1
 
-LOG_FILE="$BRIEFING_DIR/run-$(date +%Y-%m-%d).log"
+TODAY=$(TZ=Asia/Shanghai date +%F)
+LOG_FILE="$BRIEFING_DIR/run-$TODAY.log"
 LOCK_FILE="$BRIEFING_DIR/briefing.lock"
-TODAY=$(date +%F)
-TODAY_BRIEFING="$BRIEFING_DIR/briefing-$TODAY.html"
+TODAY_BRIEFING="$BRIEFING_DIR/briefing-$TODAY.md"
 
 # 3) 幂等：今天的简报已经生成过就跳过，避免重复生成（想强制重跑先删掉该文件）
 if [ -s "$TODAY_BRIEFING" ]; then

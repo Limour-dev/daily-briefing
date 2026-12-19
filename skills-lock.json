@@ -1,22 +1,22 @@
 {
   "skills": {
     "hn-briefing": {
-      "commit": "a4fcbf14cce88b9ee09b05e3d6c3e509f13b4f41",
-      "computedHash": "a66c36cc81d72d5ceb83890643c3d478c2a87eeff219a2dd10097ac89f583755",
+      "commit": "3fd6d77d3c83c360adf3ed8baa62c6a95737a04f",
+      "computedHash": "83693969e9272681ff47bd31b6f0f0e3aad87d3f97c8baf40e0e9e84c9c6478f",
       "skillPath": "hn-briefing/SKILL.md",
       "source": "Limour-dev/pi-skills",
       "sourceType": "github"
     },
     "miniflux": {
-      "commit": "a4fcbf14cce88b9ee09b05e3d6c3e509f13b4f41",
-      "computedHash": "011a8c657dd089a8cfbed0b4b1b28f5693bc79f19153e29938fecf3784687808",
+      "commit": "3fd6d77d3c83c360adf3ed8baa62c6a95737a04f",
+      "computedHash": "da1534f98c530cfaa0014136916a9b7359ebc5be633e1bb526fbb275fcd102f4",
       "skillPath": "miniflux-cli/SKILL.md",
       "source": "Limour-dev/pi-skills",
       "sourceType": "github"
     },
     "polymarket": {
-      "commit": "a4fcbf14cce88b9ee09b05e3d6c3e509f13b4f41",
-      "computedHash": "81fbb123342dafe28155b62c94adb0c41ef983433c7c39aaccc01413ca86f579",
+      "commit": "3fd6d77d3c83c360adf3ed8baa62c6a95737a04f",
+      "computedHash": "9f555afa45e185f9c296f1695dd3205a7e9c0bea2446a62db2df9be9eee23770",
       "skillPath": "polymarket/SKILL.md",
       "source": "Limour-dev/pi-skills",
       "sourceType": "github"

@@ -40,6 +40,6 @@
 - 简报：`briefing-playbook/briefing-YYYY-MM-DD.md`
 - 日志：`briefing-playbook/run-YYYY-MM-DD.log`，记录所选 harness、执行输出和退出码。发布成功后可在日志中查看 Yonder 文献编号。
 
-两个 harness 共用 `briefing-playbook/briefing.lock`。上一次任务尚未结束时，新任务会跳过。若已有当天的 Markdown 定稿，手册要求保留原稿并核对入馆状态，不重复发布。
+两个 harness 共用 `briefing-playbook/briefing.lock`。上一次任务尚未结束时，新任务会跳过。
 
-脚本启动前检查的是同名非空 `.html` 文件，而手册生成的是 `.md` 文件。因此，仅有 Markdown 定稿时，重跑仍会启动 harness 执行入馆核对。
+脚本启动前会检查当天（按 `Asia/Shanghai` 计算）的非空 `briefing-YYYY-MM-DD.md`：若已存在则直接跳过；如需强制重跑（例如仅重做入馆核对或重新生成），先删掉或移走当天的 `.md` 文件。
