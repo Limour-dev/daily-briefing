@@ -86,7 +86,7 @@ polymarket history <完整子市场slug...> --interval 1w
 
 ## 3. 通过 Yonder 收入公会图书馆
 
-图书馆文献对**现在及将来的全体公会成员**公开。只提交已核对的简报正文。使用项目 `.yonder/` 的现有身份，目录权限应为 `0700`，密钥文件为 `0600`。不打印或复制密钥，不切换身份，不重新入会。身份或权限有误时保留定稿并报告未入馆。
+`publish-article` 默认向**现在及将来的全体公会成员**公开，随后通过 `article-access --share-with-guests` 开放为**游客可读**（任何人均可阅读标题、全文、编号和发表时间）。只提交已核对的简报正文。使用项目 `.yonder/` 的现有身份，目录权限应为 `0700`，密钥文件为 `0600`。不打印或复制密钥，不切换身份，不重新入会。身份或权限有误时保留定稿并报告未入馆。
 
 ### 查重
 
@@ -97,16 +97,21 @@ polymarket history <完整子市场slug...> --interval 1w
 "${yonder[@]}" article "$article_id"
 ```
 
-按当前成员、完整标题和日期核对，不以搜索摘要判定。已存在且全文相同，直接返回原文献编号；同作者同日同标题但内容不同，停止并报告冲突，不覆盖、不另发。查询失败不能视为无结果。查历史时将搜索词换成「每日简报」或对应日期的标题。
+按当前成员、完整标题和日期核对，不以搜索摘要判定。已存在且全文相同，若 `guest_readable` 为 `false` 则补执行下节的 `article-access --share-with-guests` 并回读确认，随后直接返回原文献编号；同作者同日同标题但内容不同，停止并报告冲突，不覆盖、不另发。查询失败不能视为无结果。查历史时将搜索词换成「每日简报」或对应日期的标题。
 
-### 发布与验收
+### 发布、开放游客可读与验收
 
-仅在确认未入馆时执行。检查定稿非空、UTF-8 编码、标题日期一致且不超过 32,768 字节（`wc -c < "$file"`）；超长先精简并复核，不能截断或拆篇。动作前的 `--key` 指身份文件，动作后的 `--key` 是本期固定重试号。
+仅在确认未入馆时执行发布。检查定稿非空、UTF-8 编码、标题日期一致且不超过 32,768 字节（`wc -c < "$file"`）；超长先精简并复核，不能截断或拆篇。`--retry` 为本期固定重试号。
 
 ```bash
-"${yonder[@]}" publish-article "$title" --share-with-guild \
-  --key "daily-briefing-$day" < "$file"
+"${yonder[@]}" publish-article "$title" \
+  --retry "daily-briefing-$day" < "$file"
+# 从成功回执取完整 article_id，核对原文后再开放游客可读并回读确认：
+"${yonder[@]}" article "$article_id"
+"${yonder[@]}" article-access "$article_id" --share-with-guests \
+  --retry "daily-briefing-guest-$day"
+"${yonder[@]}" article "$article_id"
 ```
 
-- 从成功回执取 `article_id`，用 `"${yonder[@]}" article "$article_id"` 回读，核对作者、标题及 Markdown 全文。确认一致后报告日期、本地路径和文献编号。
-- 超时或回执不明，先按编号回读或重新查重。确认未入馆才可用原身份、原标题、原文件和原重试号重试；不得换号重发。无法确认时保留文件，报告「入馆待核实」及原因，不将本地生成视为发布成功。
+- 首次回读核对作者、标题及 Markdown 全文；执行 `article-access --share-with-guests` 后再次回读 `"${yonder[@]}" article "$article_id"`，确认 `guest_readable` 为 `true`（不以授权回执代替现状）。全部确认一致后报告日期、本地路径、文献编号及游客可读状态。
+- 发布超时或回执不明，先按编号回读或重新查重。确认未入馆才可用原身份、原标题、原文件和原 `--retry` 重试；不得换号重发。`article-access` 超时或回执不明同样先回读 `article`，若 `guest_readable` 仍为 `false` 则用原 `--retry` 重试。无法确认时保留文件，报告「入馆待核实」或「游客可读待核实」及原因，不将本地生成视为发布成功。
